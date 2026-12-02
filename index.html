@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>臺師大拉屎大賽｜爭奪東亞系屎王</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="arcade-shell">
+    <header class="cabinet-header">
+      <div class="marquee-lights" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div class="header-content">
+        <div class="school-tag">NTNU ★ 誠正勤樸</div>
+        <h1 class="game-title">臺師大拉屎大賽</h1>
+        <div class="header-controls">
+          <button id="btn-sound" class="pixel-btn small" type="button" title="開關音效">🔊 音效:開</button>
+          <button id="btn-bgm" class="pixel-btn small" type="button" title="開關背景音樂">🎵 BGM:開</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="screen-bezel">
+      <div class="crt-wrapper">
+        <canvas id="game-canvas" width="384" height="216"></canvas>
+        <div class="scanlines" aria-hidden="true"></div>
+
+        <!-- 標題畫面覆蓋層 -->
+        <section id="overlay-title" class="overlay active">
+          <div class="title-card">
+            <div class="pixel-badge">國立臺灣師範大學・年度衛浴盛事</div>
+            <h2 class="title-hero">臺師大拉屎大賽</h2>
+            <p class="title-sub">誰能登基成為傳說中的 <span class="gold-text">👑 東亞系屎王</span>？</p>
+
+            <div class="setup-grid">
+              <div class="setup-box p1-box">
+                <div class="player-label p1-color">1P 左側選手</div>
+                <input id="p1-name" class="pixel-input" type="text" maxlength="8" value="誠正戰神" aria-label="1P名稱" />
+                <div class="key-hints">
+                  <span><kbd>A</kbd> <kbd>D</kbd> 交替狂拉</span>
+                  <span><kbd>W</kbd> 喝大冰奶爆發</span>
+                </div>
+              </div>
+
+              <div class="vs-badge">VS</div>
+
+              <div class="setup-box p2-box">
+                <div class="player-label p2-color">2P 右側選手</div>
+                <input id="p2-name" class="pixel-input" type="text" maxlength="8" value="勤樸霸主" aria-label="2P名稱" />
+                <div class="key-hints">
+                  <span><kbd>←</kbd> <kbd>→</kbd> (或 <kbd>J</kbd><kbd>L</kbd>) 交替狂拉</span>
+                  <span><kbd>↑</kbd> (或 <kbd>I</kbd>) 吃麻辣燙爆發</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mode-row">
+              <div class="mode-group">
+                <span class="mode-label">對戰模式：</span>
+                <button class="pixel-btn toggle active" data-opponent="2p" type="button">雙人對戰</button>
+                <button class="pixel-btn toggle" data-opponent="cpu" type="button">單人打電腦</button>
+              </div>
+              <div class="mode-group">
+                <span class="mode-label">賽制：</span>
+                <button class="pixel-btn toggle active" data-rule="time20" type="button">20秒限時</button>
+                <button class="pixel-btn toggle" data-rule="race30" type="button">搶先30坨</button>
+              </div>
+            </div>
+
+            <button id="btn-start" class="pixel-btn primary big" type="button">
+              💩 開始比賽 (按 SPACE)
+            </button>
+            <p class="tip-line">小秘訣：左右鍵「交替」按比單鍵猛按更順暢，蓄滿腸胃條快放絕招！</p>
+          </div>
+        </section>
+
+        <!-- 頒獎結算畫面覆蓋層 -->
+        <section id="overlay-result" class="overlay">
+          <div class="result-card">
+            <div class="crown-banner">👑 國立臺灣師範大學・東亞學系認證 👑</div>
+            <div id="result-title" class="champion-title">東亞系屎王</div>
+            <div id="result-winner" class="winner-name">誠正戰神 獲勝！</div>
+            <div id="result-comment" class="winner-comment">「順暢如和平東路綠燈一路通！」</div>
+
+            <div class="stats-board">
+              <div class="stat-col p1-box">
+                <div id="stat-p1-name" class="player-label p1-color">1P</div>
+                <div class="stat-line">總產出：<strong id="stat-p1-count">0 坨</strong></div>
+                <div class="stat-line">總重量：<strong id="stat-p1-weight">0.0 kg</strong></div>
+                <div class="stat-line">最高連擊：<strong id="stat-p1-combo">0</strong></div>
+                <div class="stat-line">黃金大便：<strong id="stat-p1-gold">0 顆</strong></div>
+              </div>
+              <div class="stat-col p2-box">
+                <div id="stat-p2-name" class="player-label p2-color">2P</div>
+                <div class="stat-line">總產出：<strong id="stat-p2-count">0 坨</strong></div>
+                <div class="stat-line">總重量：<strong id="stat-p2-weight">0.0 kg</strong></div>
+                <div class="stat-line">最高連擊：<strong id="stat-p2-combo">0</strong></div>
+                <div class="stat-line">黃金大便：<strong id="stat-p2-gold">0 顆</strong></div>
+              </div>
+            </div>
+
+            <div class="result-actions">
+              <button id="btn-rematch" class="pixel-btn primary" type="button">🔁 再戰一場 (SPACE)</button>
+              <button id="btn-home" class="pixel-btn" type="button">🏠 回到首頁</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- 底部即時按鍵與狀態操作列 -->
+    <footer class="control-deck">
+      <div class="deck-side p1-deck">
+        <span class="deck-tag p1-color">1P</span>
+        <div class="keycap-group">
+          <button class="keycap" id="key-p1-left" data-sim="p1-left" type="button">A</button>
+          <button class="keycap" id="key-p1-right" data-sim="p1-right" type="button">D</button>
+          <button class="keycap fever-key" id="key-p1-fever" data-sim="p1-fever" type="button">W 絕招</button>
+        </div>
+      </div>
+
+      <div class="deck-center">
+        <span id="status-ticker">雙手準備好，爭奪東亞系屎王！</span>
+      </div>
+
+      <div class="deck-side p2-deck">
+        <div class="keycap-group">
+          <button class="keycap fever-key" id="key-p2-fever" data-sim="p2-fever" type="button">↑ 絕招</button>
+          <button class="keycap" id="key-p2-left" data-sim="p2-left" type="button">←</button>
+          <button class="keycap" id="key-p2-right" data-sim="p2-right" type="button">→</button>
+        </div>
+        <span class="deck-tag p2-color">2P</span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="sprites.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
